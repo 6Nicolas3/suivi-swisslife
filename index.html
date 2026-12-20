@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060913" />
+  <title>Suivi SwissLife</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23060913'/><text x='50%25' y='56%25' font-family='Arial,sans-serif' font-size='210' font-weight='900' fill='%2300e5ff' text-anchor='middle' dominant-baseline='middle'>SL</text></svg>" />
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#060913;color:#fff;padding:14px 12px 48px}
+    .app{max-width:600px;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:rgba(15,23,42,.92);border:1px solid rgba(0,229,255,.35);margin-bottom:12px}
+    h1{margin:0;font-size:1.1rem}
+    .h-actions{display:flex;align-items:center;gap:6px}
+    .pill{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(0,229,255,.15);color:#00e5ff}
+    .pill.ok{color:#00f59b;background:rgba(0,245,155,.15)}
+    .pill.err{color:#ffbe0b;background:rgba(255,190,11,.15)}
+    .auth-btn{padding:5px 10px;border-radius:99px;border:1px solid rgba(0,229,255,.35);background:#1e293b;color:#fff;font-size:.75rem;font-weight:700;cursor:pointer}
+    .lock-screen{background:rgba(15,23,42,.95);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:24px 16px;text-align:center;margin-top:20px}
+    .lock-screen p{color:#94a3b8;font-size:.88rem;margin:8px 0 16px}
+    .lock-screen button{width:auto;padding:10px 18px;border-radius:10px;border:0;background:linear-gradient(135deg,#00e5ff,#0284c7);color:#04101d;font-weight:900;font-size:.9rem;cursor:pointer}
+    .hidden{display:none!important}
+    .alert{display:none;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(255,190,11,.16);border:1px solid rgba(255,190,11,.6);color:#fef08a;font-size:.8rem}
+    .box{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:12px;margin-bottom:12px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .kpi{background:#090e1c;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:10px}
+    .kpi small{display:block;color:#94a3b8;font-size:.7rem}
+    .kpi strong{font-size:1rem}
+    form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+    input,select,button.primary{background:#090e1c;color:#fff;border:1px solid rgba(0,229,255,.3);border-radius:10px;padding:9px;font-size:.85rem}
+    button.primary{grid-column:span 3;background:linear-gradient(135deg,#00e5ff,#0284c7);color:#04101d;font-weight:900;border:0;cursor:pointer}
+    table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:10px}
+    th,td{padding:7px 5px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
+    .del{background:rgba(255,77,109,.18);color:#ff4d6d;border:1px solid rgba(255,77,109,.45);border-radius:7px;padding:2px 7px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Suivi SwissLife</h1>
+      <div class="h-actions">
+        <span id="status" class="pill">Connexion…</span>
+        <button id="logoutBtn" class="auth-btn hidden" type="button">Déconnexion</button>
+      </div>
+    </header>
+
+    <div id="lockScreen" class="lock-screen">
+      <strong>Accès privé</strong>
+      <p>Connecte-toi avec ton compte Google autorisé pour accéder à tes données.</p>
+      <button id="loginBtn" type="button">Se connecter avec Google</button>
+    </div>
+
+    <div id="appContent" class="hidden">
+      <div id="alert" class="alert">Rappel : aucune synchro depuis <span id="days">0</span> j. Appuie sur « Forcer synchro ».</div>
+      <div class="box">
+        <div class="grid" id="kpis"></div>
+        <form id="form">
+          <select id="fund"><option value="pareto">Pareto Nordic</option><option value="slf">SLF Bond 6M</option></select>
+          <input id="date" type="date" required />
+          <input id="val" type="number" step="0.01" placeholder="Valeur (€)" required />
+          <button class="primary" type="submit">+ Enregistrer &amp; synchroniser</button>
+        </form>
+        <button id="syncBtn" class="primary" type="button" style="width:100%;margin-top:8px;background:#1e293b;color:#fff;border:1px solid rgba(0,229,255,.35)">Forcer synchro</button>
+      </div>
+      <div class="box">
+        <strong>Historique</strong>
+        <table><thead><tr><th>Fonds</th><th>Date</th><th>Valeur</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23060913'/><text x='50%25' y='56%25' font-family='Arial,sans-serif' font-size='210' font-weight='900' fill='%2300e5ff' text-anchor='middle' dominant-baseline='middle'>SL</text></svg>";
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(new Blob([JSON.stringify({
+      name:"Suivi SwissLife",short_name:"SwissLife",start_url:"./",display:"standalone",background_color:"#060913",theme_color:"#060913",
+      icons:[{src:`data:image/svg+xml;utf8,${svg}`,sizes:"any",type:"image/svg+xml",purpose:"any maskable"}]
+    })],{type:"application/manifest+json"}));
+    if ("serviceWorker" in navigator) {
+      const sw = URL.createObjectURL(new Blob(["self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});"],{type:"text/javascript"}));
+      navigator.serviceWorker.register(sw).catch(()=>{});
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQZ27mXY7qNlb5i0zUp-5MMBMitCPUHqg",
+      authDomain: "mes-apps-sync.firebaseapp.com",
+      projectId: "mes-apps-sync",
+      storageBucket: "mes-apps-sync.firebasestorage.app",
+      messagingSenderId: "241203952993",
+      appId: "1:241203952993:web:4fe010ae4a258f41b01920"
+    };
+
+    const APP_ID = "swisslife_v1";
+    const CACHE = `cache_${APP_ID}`, PING = `ping_${APP_ID}`;
+    const DEFAULT_STATE = { updatedAt:"2026-12-09T00:00:00.000Z", entries:[
+      {fund:"pareto",date:"2026-12-09",val:100297.75},
+      {fund:"slf",date:"2026-12-09",val:25080.00}
+    ]};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const ref = doc(getFirestore(app), "apps_sync", APP_ID);
+
+    let state = JSON.parse(localStorage.getItem(CACHE)||"null") || structuredClone(DEFAULT_STATE);
+    let unsubSnap = null;
+
+    const setStatus = (t,c="") => { const el=document.getElementById("status"); el.textContent=t; el.className="pill "+c; };
+    const checkAlert = () => {
+      const p=localStorage.getItem(PING); if(!p) return;
+      const d=Math.floor((Date.now()-Date.parse(p))/86400000);
+      document.getElementById("days").textContent=d;
+      document.getElementById("alert").style.display=d>=5?"block":"none";
+    };
+    const render = () => {
+      const last = (f) => [...state.entries].filter(e=>e.fund===f).sort((a,b)=>a.date.localeCompare(b.date)).at(-1)?.val || 0;
+      const p=last("pareto"), s=last("slf"), tot=p+s;
+      document.getElementById("kpis").innerHTML =
+        `<div class="kpi"><small>Pareto</small><strong>${p.toLocaleString("fr-FR")} €</strong></div>`+
+        `<div class="kpi"><small>SLF</small><strong>${s.toLocaleString("fr-FR")} €</strong></div>`+
+        `<div class="kpi"><small>Total</small><strong>${tot.toLocaleString("fr-FR")} €</strong></div>`;
+      document.getElementById("rows").innerHTML = [...state.entries].sort((a,b)=>b.date.localeCompare(a.date)).map((e,i)=>
+        `<tr><td>${e.fund==="pareto"?"Pareto":"SLF"}</td><td>${e.date}</td><td>${Number(e.val).toLocaleString("fr-FR")} €</td><td><button class="del" data-i="${i}">×</button></td></tr>`
+      ).join("");
+    };
+    const saveAndSync = async () => {
+      if (!auth.currentUser) return;
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(CACHE, JSON.stringify(state));
+      render();
+      try {
+        setStatus("Synchro…");
+        await setDoc(ref, {payload:state}, {merge:true});
+        localStorage.setItem(PING, new Date().toISOString());
+        checkAlert();
+        setStatus("Synchronisé ✓","ok");
+      } catch { setStatus("Accès refusé / Hors ligne","err"); }
+    };
+    const pull = async () => {
+      if (!auth.currentUser) return;
+      try {
+        const snap = await getDoc(ref);
+        localStorage.setItem(PING, new Date().toISOString());
+        checkAlert();
+        if (snap.exists()) {
+          const r = snap.data().payload;
+          if (r && Date.parse(r.updatedAt||0) >= Date.parse(state.updatedAt||0)) {
+            state = r; localStorage.setItem(CACHE, JSON.stringify(state)); render();
+          }
+          setStatus("Synchronisé ✓","ok");
+        } else await saveAndSync();
+      } catch { setStatus("Accès refusé / Hors ligne","err"); }
+    };
+
+    document.getElementById("date").value = new Date().toISOString().slice(0,10);
+    document.getElementById("loginBtn").addEventListener("click", () => signInWithPopup(auth, provider).catch(() => setStatus("Erreur connexion","err")));
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    document.getElementById("form").addEventListener("submit", e => {
+      e.preventDefault();
+      state.entries.push({fund:document.getElementById("fund").value,date:document.getElementById("date").value,val:parseFloat(document.getElementById("val").value)});
+      saveAndSync();
+    });
+    document.getElementById("rows").addEventListener("click", e => {
+      if (e.target.classList.contains("del")) { state.entries.splice(Number(e.target.dataset.i),1); saveAndSync(); }
+    });
+    document.getElementById("syncBtn").addEventListener("click", pull);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubSnap) { unsubSnap(); unsubSnap = null; }
+      if (user) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("appContent").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+        render(); checkAlert(); await pull();
+        unsubSnap = onSnapshot(ref, snap => {
+          const r = snap.data()?.payload;
+          if (r && Date.parse(r.updatedAt||0) > Date.parse(state.updatedAt||0)) {
+            state = r; localStorage.setItem(CACHE, JSON.stringify(state)); render(); setStatus("Mis à jour ✓","ok");
+          }
+        }, () => setStatus("Accès refusé","err"));
+      } else {
+        document.getElementById("lockScreen").classList.remove("hidden");
+        document.getElementById("appContent").classList.add("hidden");
+        document.getElementById("logoutBtn").classList.add("hidden");
+        setStatus("Verrouillé","err");
+      }
+    });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && auth.currentUser) pull(); });
+  </script>
+</body>
+</html>
