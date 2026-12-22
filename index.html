@@ -3,86 +3,759 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#060913" />
-  <title>Suivi SwissLife</title>
-  <link id="pwa-manifest" rel="manifest" href="" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23060913'/><text x='50%25' y='56%25' font-family='Arial,sans-serif' font-size='210' font-weight='900' fill='%2300e5ff' text-anchor='middle' dominant-baseline='middle'>SL</text></svg>" />
+  <meta name="theme-color" content="#0a0e17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cap & Prévisions" />
+  <title>Cap &amp; Prévisions — Pareto Nordic &amp; SLF Bond ESG 6M</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <style>
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#060913;color:#fff;padding:14px 12px 48px}
-    .app{max-width:600px;margin:0 auto}
-    header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:rgba(15,23,42,.92);border:1px solid rgba(0,229,255,.35);margin-bottom:12px}
-    h1{margin:0;font-size:1.1rem}
-    .h-actions{display:flex;align-items:center;gap:6px}
-    .pill{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(0,229,255,.15);color:#00e5ff}
-    .pill.ok{color:#00f59b;background:rgba(0,245,155,.15)}
-    .pill.err{color:#ffbe0b;background:rgba(255,190,11,.15)}
-    .auth-btn{padding:5px 10px;border-radius:99px;border:1px solid rgba(0,229,255,.35);background:#1e293b;color:#fff;font-size:.75rem;font-weight:700;cursor:pointer}
-    .lock-screen{background:rgba(15,23,42,.95);border:1px solid rgba(0,229,255,.35);border-radius:16px;padding:24px 16px;text-align:center;margin-top:20px}
-    .lock-screen p{color:#94a3b8;font-size:.88rem;margin:8px 0 16px}
-    .lock-screen button{width:auto;padding:10px 18px;border-radius:10px;border:0;background:linear-gradient(135deg,#00e5ff,#0284c7);color:#04101d;font-weight:900;font-size:.9rem;cursor:pointer}
-    .hidden{display:none!important}
-    .alert{display:none;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(255,190,11,.16);border:1px solid rgba(255,190,11,.6);color:#fef08a;font-size:.8rem}
-    .box{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:12px;margin-bottom:12px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .kpi{background:#090e1c;border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:10px}
-    .kpi small{display:block;color:#94a3b8;font-size:.7rem}
-    .kpi strong{font-size:1rem}
-    form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-    input,select,button.primary{background:#090e1c;color:#fff;border:1px solid rgba(0,229,255,.3);border-radius:10px;padding:9px;font-size:.85rem}
-    button.primary{grid-column:span 3;background:linear-gradient(135deg,#00e5ff,#0284c7);color:#04101d;font-weight:900;border:0;cursor:pointer}
-    table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:10px}
-    th,td{padding:7px 5px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
-    .del{background:rgba(255,77,109,.18);color:#ff4d6d;border:1px solid rgba(255,77,109,.45);border-radius:7px;padding:2px 7px;cursor:pointer}
+    :root {
+      --bg: #060913;
+      --bg-glow-1: rgba(0, 229, 255, 0.14);
+      --bg-glow-2: rgba(255, 42, 133, 0.12);
+      --card: rgba(15, 23, 42, 0.88);
+      --card-2: rgba(24, 36, 66, 0.92);
+      --input-bg: #090e1c;
+      --text: #ffffff;
+      --muted: #a5b4fc;
+      --line: rgba(56, 189, 248, 0.24);
+      --cyan: #00e5ff;
+      --cyan-bg: rgba(0, 229, 255, 0.16);
+      --pink: #ff2a85;
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.18);
+      --green: #00f59b;
+      --green-bg: rgba(0, 245, 155, 0.16);
+      --amber: #ffbe0b;
+      --amber-bg: rgba(255, 190, 11, 0.18);
+      --red: #ff4d6d;
+      --red-bg: rgba(255, 77, 109, 0.18);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, var(--bg-glow-1) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, var(--bg-glow-2) 0%, transparent 45%),
+        linear-gradient(180deg, #05070f 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 12px 52px;
+    }
+
+    /* Splash screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0a0e17 url("./splash.jpg") center / cover no-repeat;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 28px 20px 44px;
+      opacity: 1;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #splash-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 9, 19, 0.06) 0%, rgba(6, 9, 19, 0.22) 60%, rgba(6, 9, 19, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    #splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-loader {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 220px;
+    }
+
+    .splash-bar {
+      width: 100%;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .splash-bar::after {
+      content: "";
+      display: block;
+      width: 55%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #e6c36a, #00e5ff);
+      animation: splashSlide 1.3s ease-in-out infinite;
+    }
+
+    .splash-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    @keyframes splashSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .app { max-width: 600px; margin: 0 auto; }
+
+    header {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.14) 0%, rgba(192, 132, 252, 0.14) 55%, rgba(255, 42, 133, 0.14) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 8px 28px rgba(0, 229, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .header-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(230, 195, 106, 0.55);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #ffffff 0%, #00e5ff 55%, #ff85b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { margin: 4px 0 0; font-size: 0.78rem; color: #cbd5e1; font-weight: 600; }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(165, 180, 252, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      white-space: nowrap;
+    }
+    .sync-badge .dot-s { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .sync-badge.ok { background: var(--green-bg); color: var(--green); border-color: rgba(0, 245, 155, 0.45); }
+    .sync-badge.ok .dot-s { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .sync-badge.err { background: var(--red-bg); color: var(--red); border-color: rgba(255, 77, 109, 0.5); }
+    .sync-badge.err .dot-s { background: var(--red); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      background: rgba(11, 17, 34, 0.9);
+      border: 1px solid var(--line);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #00e5ff, #0284c7);
+      color: #04101d;
+      box-shadow: 0 4px 16px rgba(0, 229, 255, 0.38);
+    }
+
+    .tab-btn.active.slf-tab {
+      background: linear-gradient(135deg, #c084fc, #ff2a85);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(255, 42, 133, 0.38);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-grid.three { grid-template-columns: repeat(3, 1fr); }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 11px 11px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      opacity: 0.85;
+    }
+
+    .kpi-label { font-size: 0.69rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .kpi-val { font-size: 1.04rem; font-weight: 900; }
+    .kpi-sub { font-size: 0.71rem; color: #cbd5e1; margin-top: 2px; font-weight: 600; }
+    .pos { color: var(--green); text-shadow: 0 0 12px rgba(0, 245, 155, 0.35); }
+    .neg { color: var(--red); text-shadow: 0 0 12px rgba(255, 77, 109, 0.35); }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .box-title { font-size: 0.92rem; font-weight: 800; letter-spacing: -0.01em; }
+    .box-badge {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+    }
+
+    .box-badge.purple {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+    }
+
+    .alert-banner {
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .alert-banner.status-green {
+      background: linear-gradient(135deg, rgba(0, 245, 155, 0.18), rgba(15, 23, 42, 0.95));
+      border-color: rgba(0, 245, 155, 0.55);
+    }
+
+    .alert-banner.status-amber {
+      background: linear-gradient(135deg, rgba(255, 190, 11, 0.24), rgba(15, 23, 42, 0.95));
+      border-color: rgba(255, 190, 11, 0.65);
+    }
+
+    .alert-banner.status-red {
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.28), rgba(15, 23, 42, 0.95));
+      border-color: rgba(255, 77, 109, 0.72);
+    }
+
+    .alert-banner.gain-ready {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(0, 245, 155, 0.2));
+      border-color: rgba(0, 229, 255, 0.7);
+    }
+
+    .alert-banner.gain-idle {
+      background: linear-gradient(135deg, rgba(165, 180, 252, 0.08), rgba(15, 23, 42, 0.95));
+      border-color: rgba(165, 180, 252, 0.3);
+    }
+
+    .alert-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .alert-kicker { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); }
+    .alert-action { font-size: 0.96rem; font-weight: 900; line-height: 1.32; margin-bottom: 5px; color: #ffffff; }
+    .alert-reason { font-size: 0.77rem; color: #e2e8f0; line-height: 1.42; }
+    .alert-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; font-size: 0.73rem; }
+    .alert-chip { background: rgba(6, 9, 19, 0.85); border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 10px; padding: 4px 9px; color: #ffffff; font-weight: 800; }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
+    .setting-card { background: var(--card-2); border: 1px solid rgba(0, 229, 255, 0.26); border-radius: 14px; padding: 10px 11px; }
+    .setting-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 800; margin-bottom: 6px; gap: 6px; }
+    .setting-val { color: var(--cyan); font-weight: 900; white-space: nowrap; background: rgba(0, 229, 255, 0.14); padding: 2px 7px; border-radius: 8px; }
+    .setting-note { font-size: 0.67rem; color: #cbd5e1; margin-top: 4px; line-height: 1.32; }
+
+    .chart-wrap { width: 100%; overflow: hidden; background: var(--input-bg); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 14px; padding: 8px 6px 4px; }
+    svg.chart { width: 100%; height: 195px; display: block; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.73rem; color: #cbd5e1; font-weight: 600; margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; align-items: end; margin-top: 10px; }
+    .form-grid .span-2 { grid-column: span 2; }
+    .form-grid .btn-add { grid-column: span 3; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    input[type="date"], input[type="number"], select { width: 100%; background: var(--input-bg); border: 1px solid rgba(0, 229, 255, 0.28); color: var(--text); border-radius: 11px; padding: 9px 10px; font-size: 0.83rem; font-family: inherit; }
+    input:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2); }
+
+    .btn-add { background: linear-gradient(135deg, #00e5ff, #0284c7); color: #03101e; border: 0; border-radius: 12px; padding: 10px 14px; font-size: 0.84rem; font-weight: 900; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 229, 255, 0.32); }
+    .btn-add.purple { background: linear-gradient(135deg, #c084fc, #ff2a85); color: #ffffff; box-shadow: 0 4px 16px rgba(255, 42, 133, 0.32); }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th { text-align: left; color: var(--cyan); font-weight: 800; padding: 7px 6px; border-bottom: 1px solid rgba(0, 229, 255, 0.25); white-space: nowrap; }
+    td { padding: 8px 6px; border-bottom: 1px solid rgba(165, 180, 252, 0.12); white-space: nowrap; }
+    td.num, th.num { text-align: right; }
+    .src-tag { font-size: 0.65rem; padding: 2px 6px; border-radius: 6px; background: var(--green-bg); color: var(--green); margin-left: 4px; font-weight: 800; border: 1px solid rgba(0, 245, 155, 0.4); }
+    .btn-del { background: rgba(255, 77, 109, 0.14); border: 1px solid rgba(255, 77, 109, 0.45); color: var(--red); border-radius: 8px; padding: 2px 8px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+
+    .horizon-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
+    .h-btn { background: var(--input-bg); border: 1px solid rgba(0, 229, 255, 0.25); color: #cbd5e1; border-radius: 11px; padding: 8px 4px; font-size: 0.76rem; font-weight: 800; cursor: pointer; transition: all 0.15s ease; }
+    .h-btn.active { background: linear-gradient(135deg, #00e5ff, #0284c7); color: #03101e; border-color: transparent; box-shadow: 0 3px 14px rgba(0, 229, 255, 0.35); }
+    .h-btn.slf-h.active { background: linear-gradient(135deg, #c084fc, #ff2a85); color: #ffffff; box-shadow: 0 3px 14px rgba(255, 42, 133, 0.35); }
+
+    .ind-item { background: var(--card-2); border: 1px solid rgba(0, 229, 255, 0.22); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; }
+    .ind-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+    .ind-name { font-size: 0.82rem; font-weight: 800; }
+    .ind-weight { font-size: 0.69rem; color: var(--muted); font-weight: 700; }
+
+    .voyant { display: inline-flex; align-items: center; gap: 6px; font-size: 0.73rem; font-weight: 900; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .voyant-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .v-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(0, 245, 155, 0.45); }
+    .v-green .voyant-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .v-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(255, 190, 11, 0.5); }
+    .v-amber .voyant-dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .v-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255, 77, 109, 0.55); }
+    .v-red .voyant-dot { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .v-blue { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.55); }
+    .v-blue .voyant-dot { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+    .slider-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: #00e5ff; height: 7px; cursor: pointer; }
+    .ind-val-box { min-width: 82px; text-align: right; font-size: 0.84rem; font-weight: 900; color: var(--cyan); }
+    .ind-scale { display: flex; justify-content: space-between; font-size: 0.66rem; color: #94a3b8; margin-top: 4px; font-weight: 600; }
+
+    .bar-list { margin-top: 10px; background: var(--input-bg); border: 1px solid rgba(0, 229, 255, 0.22); border-radius: 13px; padding: 11px; }
+    .bar-row { margin-bottom: 9px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 4px; color: #cbd5e1; font-weight: 600; }
+    .bar-track { width: 100%; height: 8px; background: rgba(165, 180, 252, 0.16); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease, background 0.2s ease; }
+
+    .btn-all { width: 100%; background: linear-gradient(135deg, #00e5ff 0%, #c084fc 50%, #ff2a85 100%); color: #ffffff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); border: 0; border-radius: 15px; padding: 14px 16px; font-size: 0.94rem; font-weight: 900; cursor: pointer; margin-bottom: 11px; box-shadow: 0 8px 24px rgba(192, 132, 252, 0.35); }
+    .btn-all.slf-all { background: linear-gradient(135deg, #c084fc 0%, #ff2a85 100%); box-shadow: 0 8px 24px rgba(255, 42, 133, 0.35); }
+
+    .alert-popup { display: none; background: var(--amber-bg); border: 1px solid rgba(255, 190, 11, 0.55); color: #fef08a; border-radius: 13px; padding: 10px 12px; font-size: 0.77rem; line-height: 1.4; margin-bottom: 10px; }
+
+    .link-card { background: var(--card-2); border: 1px solid rgba(0, 229, 255, 0.22); border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .link-info { flex: 1; min-width: 0; }
+    .link-title { font-size: 0.85rem; font-weight: 800; margin-bottom: 2px; }
+    .link-desc { font-size: 0.73rem; color: #cbd5e1; line-height: 1.32; }
+    .btn-open { background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(192, 132, 252, 0.22)); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.48); border-radius: 11px; padding: 8px 12px; font-size: 0.77rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .btn-open.visited { background: var(--green-bg); color: var(--green); border-color: rgba(0, 245, 155, 0.5); }
+
+    .note { background: var(--card-2); border: 1px solid rgba(165, 180, 252, 0.24); border-radius: 14px; padding: 12px; font-size: 0.76rem; line-height: 1.48; color: #cbd5e1; margin-top: 10px; }
+    .badge-g { color: var(--green); font-weight: 800; }
+    .badge-a { color: var(--amber); font-weight: 800; }
+    .badge-r { color: var(--red); font-weight: 800; }
+
+    .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-sec { flex: 1; background: var(--card-2); color: var(--text); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 11px; padding: 9px 10px; font-size: 0.76rem; font-weight: 800; cursor: pointer; text-align: center; }
+
+    .slf-pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+    .slf-pred-card { background: var(--card-2); border: 1px solid rgba(192, 132, 252, 0.28); border-radius: 14px; padding: 10px 11px; }
+    .slf-pred-summary { margin-top: 10px; padding: 11px 12px; border-radius: 13px; background: var(--input-bg); border: 1px solid rgba(192, 132, 252, 0.28); font-size: 0.75rem; line-height: 1.42; }
+
+    @media (max-width: 480px) {
+      .settings-grid, .slf-pred-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+  <!-- Splash screen Cap & Prévisions -->
+  <div id="splash-screen" aria-hidden="true">
+    <div class="splash-loader">
+      <div class="splash-bar"></div>
+      <div class="splash-label">Cap &amp; Prévisions</div>
+    </div>
+  </div>
+
   <div class="app">
     <header>
-      <h1>Suivi SwissLife</h1>
-      <div class="h-actions">
-        <span id="status" class="pill">Connexion…</span>
-        <button id="logoutBtn" class="auth-btn hidden" type="button">Déconnexion</button>
+      <div class="header-left">
+        <img src="./icon.png" alt="Logo Cap & Prévisions" class="header-logo" />
+        <div>
+          <h1>Cap &amp; Prévisions</h1>
+          <div class="subtitle">Pareto Nordic Corporate Bond A EUR &bull; SLF (F) Bond ESG 6M P</div>
+        </div>
       </div>
+      <div id="sync-status" class="sync-badge"><span class="dot-s"></span>Connexion cloud...</div>
     </header>
 
-    <div id="lockScreen" class="lock-screen">
-      <strong>Accès privé</strong>
-      <p>Connecte-toi avec ton compte Google autorisé pour accéder à tes données.</p>
-      <button id="loginBtn" type="button">Se connecter avec Google</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="global" type="button">Vue Globale</button>
+      <button class="tab-btn" data-tab="pareto" type="button">Pareto Nordic</button>
+      <button class="tab-btn slf-tab" data-tab="slf" type="button">SLF Bond 6M</button>
     </div>
 
-    <div id="appContent" class="hidden">
-      <div id="alert" class="alert">Rappel : aucune synchro depuis <span id="days">0</span> j. Appuie sur « Forcer synchro ».</div>
+    <!-- ==================== TAB 1: VUE GLOBALE ==================== -->
+    <div id="tab-global" class="panel active">
+      <div id="global-alerts"></div>
+      <div class="kpi-grid three" id="global-kpis"></div>
+
       <div class="box">
-        <div class="grid" id="kpis"></div>
-        <form id="form">
-          <select id="fund"><option value="pareto">Pareto Nordic</option><option value="slf">SLF Bond 6M</option></select>
-          <input id="date" type="date" required />
-          <input id="val" type="number" step="0.01" placeholder="Valeur (€)" required />
-          <button class="primary" type="submit">+ Enregistrer &amp; synchroniser</button>
-        </form>
-        <button id="syncBtn" class="primary" type="button" style="width:100%;margin-top:8px;background:#1e293b;color:#fff;border:1px solid rgba(0,229,255,.35)">Forcer synchro</button>
+        <div class="box-head">
+          <div class="box-title">Évolution globale du contrat (€)</div>
+          <span class="box-badge">2 fonds réunis</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart-global" class="chart" viewBox="0 0 540 195" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#00e5ff"></span>Total contrat (€)</span>
+          <span><span class="dot" style="background:#00f59b"></span>Pareto Nordic (€)</span>
+          <span><span class="dot" style="background:#ff2a85"></span>SLF Bond 6M (€)</span>
+        </div>
       </div>
+
       <div class="box">
-        <strong>Historique</strong>
-        <table><thead><tr><th>Fonds</th><th>Date</th><th>Valeur</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="box-head">
+          <div class="box-title">Répartition actuelle</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Support</th>
+                <th class="num">Départ</th>
+                <th class="num">Actuel</th>
+                <th class="num">Gain / Perte</th>
+                <th class="num">Poids</th>
+              </tr>
+            </thead>
+            <tbody id="global-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" style="margin-bottom:4px">Synchronisation Cloud &amp; Sauvegarde</div>
+        <div style="font-size:0.75rem;color:#cbd5e1;line-height:1.4">
+          Cache local isolé <code>cap_previsions_v1</code> + synchro temps réel Firestore (<code>apps_sync / swisslife_v2</code>) entre PC et S24.
+        </div>
+        <div class="backup-bar">
+          <button class="btn-sec" id="exportBtn" type="button">Exporter sauvegarde (.json)</button>
+          <label class="btn-sec" style="cursor:pointer">
+            Importer sauvegarde
+            <input type="file" id="importInput" accept=".json" style="display:none" />
+          </label>
+          <button class="btn-sec" id="resetBtn" type="button" style="color:var(--red);border-color:rgba(255,77,109,0.45)">Réinitialiser d'origine</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: PARETO NORDIC ==================== -->
+    <div id="tab-pareto" class="panel">
+      <div id="pareto-arbitrage-banner" class="alert-banner status-green"></div>
+      <div id="pareto-gain-banner" class="alert-banner gain-idle"></div>
+
+      <div class="kpi-grid three" id="pareto-kpis"></div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">Courbe réelle &amp; projection Pareto</div>
+          <span class="box-badge">Montant SwissLife prioritaire</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart-pareto" class="chart" viewBox="0 0 540 195" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#00e5ff"></span>Réel (€)</span>
+          <span><span class="dot" style="background:#ffbe0b"></span>Projection estimée (€)</span>
+          <span><span class="dot" style="background:#a5b4fc"></span>Capital initial (100 197,37 €)</span>
+        </div>
+
+        <form class="form-grid" id="form-pareto">
+          <label class="field">Date relevé
+            <input type="date" id="p-date" required />
+          </label>
+          <label class="field">Nb de parts
+            <input type="number" id="p-parts" step="0.00001" placeholder="716.029" required />
+          </label>
+          <label class="field">Valeur liquidative (€)
+            <input type="number" id="p-vl" step="0.001" placeholder="139.97" required />
+          </label>
+          <label class="field span-2">Montant SwissLife exact (€) — optionnel
+            <input type="number" id="p-exact" step="0.01" placeholder="Ex. 100221.19 (sinon parts × VL)" />
+          </label>
+          <button class="btn-add" type="submit">+ Ajouter relevé</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th class="num">Parts</th>
+                <th class="num">VL (€)</th>
+                <th class="num">Valeur (€)</th>
+                <th class="num">Écart</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="table-pareto"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">Réglage des seuils &amp; des poids du score</div>
+          <span class="box-badge">Personnalisable</span>
+        </div>
+        <div style="font-size:0.74rem;color:#cbd5e1;line-height:1.35">
+          Ajustez vos seuils d'alerte ainsi que le poids (%) de chaque indicateur dans le score Pareto si votre stratégie évolue.
+        </div>
+        <div class="settings-grid" id="thresholds-container"></div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(56,189,248,0.2)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:0.8rem;font-weight:800;color:#ffffff">Pondération des 6 indicateurs (%)</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span id="weights-total-badge" class="box-badge">Total : 100 %</span>
+              <button type="button" id="resetWeightsBtn" class="btn-sec" style="padding:4px 8px;font-size:0.69rem;flex:none">Défaut (35/30/15/10/6/4)</button>
+            </div>
+          </div>
+          <div id="weights-hint" style="font-size:0.69rem;color:#cbd5e1;margin-bottom:6px">
+            Si le total dépasse ou n'atteint pas 100 %, le score recalcule automatiquement la proportion réelle de chaque curseur.
+          </div>
+          <div class="settings-grid" id="weights-container"></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">Prédiction Pareto &amp; Voyants (point 15 jours)</div>
+          <span id="global-signal-badge" class="voyant v-green"><span class="voyant-dot"></span>Sain</span>
+        </div>
+
+        <div class="horizon-bar" id="horizon-bar">
+          <button class="h-btn" data-days="15" type="button">+15 jours</button>
+          <button class="h-btn active" data-days="30" type="button">+1 mois</button>
+          <button class="h-btn" data-days="90" type="button">+3 mois</button>
+          <button class="h-btn" data-days="180" type="button">+6 mois</button>
+        </div>
+
+        <div class="kpi-grid three" id="pred-kpis"></div>
+
+        <div class="bar-list" id="ind-bars"></div>
+
+        <div style="font-size:0.75rem;color:#cbd5e1;margin:10px 0 8px;font-weight:600">
+          Réglez les curseurs ci-dessous selon vos relevés de quinzaine :
+        </div>
+
+        <div id="sliders-container"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">Accès direct aux 8 sources de marché</div>
+        </div>
+
+        <button class="btn-all" id="openAllBtn" type="button">
+          Ouvrir les 8 pages d'un coup
+        </button>
+
+        <div id="popupAlert" class="alert-popup">
+          <strong>Astuce navigateur :</strong> votre navigateur a bloqué l'ouverture multiple des onglets. Cliquez sur <em>« Toujours autoriser les pop-ups »</em> dans la barre d'adresse (ou ouvrez chaque lien ci-dessous en 1 appui).
+        </div>
+
+        <div id="list"></div>
+
+        <div class="note">
+          <strong>Mode d'emploi rapide :</strong><br />
+          1. Appuyez sur <strong>« Ouvrir les 8 pages d'un coup »</strong> (le bouton passe en vert une fois consulté).<br />
+          2. <strong>Spreads Crédit HY (1a &amp; 1b) :</strong> multipliez la valeur en % par 100 pour obtenir des points de base (ex. <code>3,48 % = 348 pb</code>).<br />
+          3. <strong>Taux courts nordiques 3M (2a &amp; 2b) :</strong> moyenne entre Norvège et Suède.<br />
+          4. <strong>Crédit émetteurs nordiques (6) :</strong> lisez le commentaire du gérant en fin de PDF mensuel Pareto AM et croisez-le avec les spreads <strong>ICE BofA (1a et 1b)</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: SLF BOND ESG 6M ==================== -->
+    <div id="tab-slf" class="panel">
+      <div class="kpi-grid three" id="slf-kpis"></div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">Courbe réelle &amp; projection SLF (FR0010914358)</div>
+          <span class="box-badge purple">Montant SwissLife prioritaire</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart-slf" class="chart" viewBox="0 0 540 195" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#ff2a85"></span>Réel (€)</span>
+          <span><span class="dot" style="background:#ffbe0b"></span>Projection estimée (€)</span>
+          <span><span class="dot" style="background:#a5b4fc"></span>Capital initial (25 049,34 €)</span>
+        </div>
+
+        <form class="form-grid" id="form-slf">
+          <label class="field">Date relevé
+            <input type="date" id="s-date" required />
+          </label>
+          <label class="field">Nb de parts
+            <input type="number" id="s-parts" step="0.00001" placeholder="216.679" required />
+          </label>
+          <label class="field">Valeur liquidative (€)
+            <input type="number" id="s-vl" step="0.001" placeholder="115.74" required />
+          </label>
+          <label class="field span-2">Montant SwissLife exact (€) — optionnel
+            <input type="number" id="s-exact" step="0.01" placeholder="Ex. 25078.38 (sinon parts × VL)" />
+          </label>
+          <button class="btn-add purple" type="submit">+ Ajouter relevé</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th class="num">Parts</th>
+                <th class="num">VL (€)</th>
+                <th class="num">Valeur (€)</th>
+                <th class="num">Écart</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="table-slf"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="box" id="slf-predictive-block">
+        <div class="box-head">
+          <div class="box-title">Prédiction &amp; Projection — SLF Bond ESG 6M</div>
+          <span id="slf-regime-badge" class="voyant v-green"><span class="voyant-dot"></span>Portage favorable</span>
+        </div>
+
+        <div class="horizon-bar" id="slf-horizon-bar">
+          <button class="h-btn slf-h" data-days="15" type="button">+15 jours</button>
+          <button class="h-btn slf-h active" data-days="30" type="button">+1 mois</button>
+          <button class="h-btn slf-h" data-days="90" type="button">+3 mois</button>
+          <button class="h-btn slf-h" data-days="180" type="button">+6 mois</button>
+        </div>
+
+        <div class="kpi-grid three" id="slf-pred-kpis"></div>
+
+        <div class="slf-pred-grid">
+          <div class="slf-pred-card">
+            <div class="setting-head"><span>1. Swap €STR 1 an (%)</span><span class="setting-val">6–12 mois</span></div>
+            <input id="slf-swap-1y" type="number" step="0.01" value="2.89" />
+            <div class="setting-note">Au-dessus de l'€STR = taux fermes ; nettement sous l'€STR = détente attendue.</div>
+          </div>
+
+          <div class="slf-pred-card">
+            <div class="setting-head"><span>2. Euribor 3 mois (%)</span><span class="setting-val">Portage FRN</span></div>
+            <input id="slf-euribor-3m" type="number" step="0.01" value="2.78" />
+            <div id="slf-spread-taux" class="setting-note">Écart vs €STR : +0,34 pt</div>
+          </div>
+
+          <div class="slf-pred-card">
+            <div class="setting-head"><span>3. Taux €STR (%)</span><span class="setting-val">70 % repère</span></div>
+            <input id="slf-estr" type="number" step="0.01" value="2.44" />
+            <div class="setting-note">Rythme de base quotidien ; intérêt réduit si sous 1,00 %.</div>
+          </div>
+
+          <div class="slf-pred-card">
+            <div class="setting-head"><span>4. iTraxx Europe Main (pb)</span><span class="setting-val">Crédit IG</span></div>
+            <input id="slf-ig-spread" type="number" step="1" value="58" />
+            <div class="setting-note">Vigilance tension crédit au-delà de 85 pb.</div>
+          </div>
+        </div>
+
+        <div class="slf-pred-summary">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <span><strong>Rendement brut estimé :</strong> <span id="slf-est-yield">~2,54 %</span></span>
+            <span><strong>Net estimé (~0,40 % frais) :</strong> <span id="slf-net-yield">~2,14 %</span></span>
+          </div>
+          <div><strong>Lecture prédictive :</strong> <span id="slf-prediction-text"></span></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">Accès direct aux 4 sources SLF (point 15 jours)</div>
+          <span class="box-badge purple">Relevé quinzaine</span>
+        </div>
+
+        <button class="btn-all slf-all" id="openAllSlfBtn" type="button">Ouvrir les 4 pages SLF d'un coup</button>
+
+        <div id="popupAlertSlf" class="alert-popup">
+          <strong>Astuce navigateur :</strong> votre navigateur a bloqué l'ouverture multiple des onglets. Cliquez sur <em>« Toujours autoriser les pop-ups »</em> dans la barre d'adresse.
+        </div>
+
+        <div id="slf-list"></div>
       </div>
     </div>
   </div>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23060913'/><text x='50%25' y='56%25' font-family='Arial,sans-serif' font-size='210' font-weight='900' fill='%2300e5ff' text-anchor='middle' dominant-baseline='middle'>SL</text></svg>";
-    document.getElementById("pwa-manifest").href = URL.createObjectURL(new Blob([JSON.stringify({
-      name:"Suivi SwissLife",short_name:"SwissLife",start_url:"./",display:"standalone",background_color:"#060913",theme_color:"#060913",
-      icons:[{src:`data:image/svg+xml;utf8,${svg}`,sizes:"any",type:"image/svg+xml",purpose:"any maskable"}]
-    })],{type:"application/manifest+json"}));
-    if ("serviceWorker" in navigator) {
-      const sw = URL.createObjectURL(new Blob(["self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});"],{type:"text/javascript"}));
-      navigator.serviceWorker.register(sw).catch(()=>{});
-    }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCQZ27mXY7qNlb5i0zUp-5MMBMitCPUHqg",
@@ -93,102 +766,441 @@
       appId: "1:241203952993:web:4fe010ae4a258f41b01920"
     };
 
-    const APP_ID = "swisslife_v1";
-    const CACHE = `cache_${APP_ID}`, PING = `ping_${APP_ID}`;
-    const DEFAULT_STATE = { updatedAt:"2026-12-09T00:00:00.000Z", entries:[
-      {fund:"pareto",date:"2026-12-09",val:100297.75},
-      {fund:"slf",date:"2026-12-09",val:25080.00}
-    ]};
-
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
-    const ref = doc(getFirestore(app), "apps_sync", APP_ID);
+    const db = getFirestore(app);
+    const syncDocRef = doc(db, "apps_sync", "swisslife_v2");
 
-    let state = JSON.parse(localStorage.getItem(CACHE)||"null") || structuredClone(DEFAULT_STATE);
-    let unsubSnap = null;
+    const STORAGE_KEY = "cap_previsions_v1";
+    const LEGACY_KEYS = ["swisslife_tracker_v7_2"];
+    const syncStatusEl = document.getElementById("sync-status");
 
-    const setStatus = (t,c="") => { const el=document.getElementById("status"); el.textContent=t; el.className="pill "+c; };
-    const checkAlert = () => {
-      const p=localStorage.getItem(PING); if(!p) return;
-      const d=Math.floor((Date.now()-Date.parse(p))/86400000);
-      document.getElementById("days").textContent=d;
-      document.getElementById("alert").style.display=d>=5?"block":"none";
+    function setSyncStatus(mode, text) {
+      if (!syncStatusEl) return;
+      syncStatusEl.className = "sync-badge" + (mode ? " " + mode : "");
+      syncStatusEl.innerHTML = `<span class="dot-s"></span>${text}`;
+    }
+
+    const DEFAULT_DATA = {
+      pareto: [
+        { date: "2026-11-16", parts: 716.37606, vl: 139.867, exactVal: 100197.37 },
+        { date: "2026-11-23", parts: 716.234,   vl: 139.72 },
+        { date: "2026-12-04", parts: 716.029,   vl: 139.97,  exactVal: 100221.19 },
+        { date: "2026-12-09", parts: 716.014,   vl: 140.08,  exactVal: 100297.75 }
+      ],
+      slf: [
+        { date: "2026-11-16", parts: 216.78356, vl: 115.55,  exactVal: 25049.34 },
+        { date: "2026-11-23", parts: 216.741,   vl: 115.62 },
+        { date: "2026-12-04", parts: 216.679,   vl: 115.74,  exactVal: 25078.38 },
+        { date: "2026-12-09", parts: 216.674,   vl: 115.75,  exactVal: 25080.00 }
+      ],
+      slfPredictive: { swap1y: 2.89, euribor3m: 2.78, estr: 2.44, igSpread: 58 },
+      horizonDays: 30,
+      indicators: { hy: 360, rates: 3.4, brent: 91, vix: 23, bdi: 3350, credit: 1 },
+      thresholds: { arbitrageScore: 60, hyAlertPb: 425, gainTargetEur: 3000, gainLockPct: 50 },
+      weights: { hy: 30, rates: 15, brent: 10, vix: 4, bdi: 6, credit: 35 }
     };
-    const render = () => {
-      const last = (f) => [...state.entries].filter(e=>e.fund===f).sort((a,b)=>a.date.localeCompare(b.date)).at(-1)?.val || 0;
-      const p=last("pareto"), s=last("slf"), tot=p+s;
-      document.getElementById("kpis").innerHTML =
-        `<div class="kpi"><small>Pareto</small><strong>${p.toLocaleString("fr-FR")} €</strong></div>`+
-        `<div class="kpi"><small>SLF</small><strong>${s.toLocaleString("fr-FR")} €</strong></div>`+
-        `<div class="kpi"><small>Total</small><strong>${tot.toLocaleString("fr-FR")} €</strong></div>`;
-      document.getElementById("rows").innerHTML = [...state.entries].sort((a,b)=>b.date.localeCompare(a.date)).map((e,i)=>
-        `<tr><td>${e.fund==="pareto"?"Pareto":"SLF"}</td><td>${e.date}</td><td>${Number(e.val).toLocaleString("fr-FR")} €</td><td><button class="del" data-i="${i}">×</button></td></tr>`
-      ).join("");
-    };
-    const saveAndSync = async () => {
-      if (!auth.currentUser) return;
-      state.updatedAt = new Date().toISOString();
-      localStorage.setItem(CACHE, JSON.stringify(state));
-      render();
+
+    const INDICATORS_META = [
+      { key: "hy", label: "1. Spreads Crédit HY (ICE BofA US/EU)", weight: 30, min: 200, max: 700, step: 5, unit: " pb", scaleMin: "200 pb (calme)", scaleMax: "700 pb (crise)", evalFn: (v) => v < 380 ? { level: "green", text: "Sain", norm: Math.max(10, ((v - 200) / 500) * 100) } : v <= 460 ? { level: "amber", text: "Tension", norm: ((v - 200) / 500) * 100 } : { level: "red", text: "Alerte", norm: Math.min(100, ((v - 200) / 500) * 100) } },
+      { key: "rates", label: "2. Taux courts nordiques 3M (NO/SE)", weight: 15, min: 1.0, max: 6.0, step: 0.1, unit: " %", scaleMin: "1,0 % (bas)", scaleMax: "6,0 % (élevé)", evalFn: (v) => (v >= 2.2 && v <= 4.3) ? { level: "green", text: "Portage optimal", norm: ((v - 1) / 5) * 100 } : ((v >= 1.5 && v < 2.2) || (v > 4.3 && v <= 5.0)) ? { level: "amber", text: "Modéré", norm: ((v - 1) / 5) * 100 } : { level: "red", text: "Extrême", norm: ((v - 1) / 5) * 100 } },
+      { key: "brent", label: "3. Pétrole Brent ($/baril)", weight: 10, min: 45, max: 115, step: 1, unit: " $", scaleMin: "45 $ (bas)", scaleMax: "115 $ (choc)", evalFn: (v) => (v >= 60 && v <= 95) ? { level: "green", text: "Favorable", norm: ((v - 45) / 70) * 100 } : ((v >= 50 && v < 60) || (v > 95 && v <= 108)) ? { level: "amber", text: "Vigilance", norm: ((v - 45) / 70) * 100 } : { level: "red", text: "Défavorable", norm: ((v - 45) / 70) * 100 } },
+      { key: "vix", label: "4. Volatilité CBOE VIX", weight: 4, min: 10, max: 45, step: 1, unit: " pts", scaleMin: "10 (calme)", scaleMax: "45 (panique)", evalFn: (v) => v < 22 ? { level: "green", text: "Calme", norm: ((v - 10) / 35) * 100 } : v <= 30 ? { level: "amber", text: "Nerveux", norm: ((v - 10) / 35) * 100 } : { level: "red", text: "Stress élevé", norm: ((v - 10) / 35) * 100 } },
+      { key: "bdi", label: "5. Fret maritime Baltic Dry", weight: 6, min: 500, max: 6000, step: 50, unit: " pts", scaleMin: "500 (faible)", scaleMax: "6000 (pic)", evalFn: (v) => (v >= 1100 && v <= 3500) ? { level: "green", text: "Actif", norm: ((v - 500) / 5500) * 100 } : ((v >= 800 && v < 1100) || (v > 3500 && v <= 4600)) ? { level: "amber", text: "Moyen", norm: ((v - 500) / 5500) * 100 } : { level: "red", text: "Alerte fret", norm: ((v - 500) / 5500) * 100 } },
+      { key: "credit", label: "6. Crédit émetteurs nordiques (PDF Pareto)", weight: 35, min: 1, max: 3, step: 1, unit: "", scaleMin: "1 • Sain", scaleMax: "3 • Alerte", evalFn: (v) => v === 1 ? { level: "green", text: "Sain", norm: 25 } : v === 2 ? { level: "amber", text: "Tension", norm: 62 } : { level: "red", text: "Alerte", norm: 95 } }
+    ];
+
+    const THRESHOLDS_META = [
+      { key: "arbitrageScore", label: "Seuil score arbitrage", min: 40, max: 90, step: 5, format: (v) => `${v} / 100`, note: "Alerte déclenchée sous ce score global." },
+      { key: "hyAlertPb", label: "Seuil spreads HY alerte", min: 350, max: 600, step: 10, format: (v) => `${v} pb`, note: "Tension/alerte dès que les spreads dépassent ce niveau." },
+      { key: "gainTargetEur", label: "Objectif gain à sécuriser", min: 250, max: 10000, step: 250, format: (v) => `+${v.toLocaleString("fr-FR")} €`, note: "Propose de sécuriser une partie des gains dès ce cap." },
+      { key: "gainLockPct", label: "Part des gains à sécuriser", min: 25, max: 100, step: 25, format: (v) => `${v} %`, note: "Part de la plus-value à basculer vers SLF Bond 6M." }
+    ];
+
+    const LINKS = [
+      { id: "hy_us", title: "1a. Spreads Crédit HY — ICE BofA US", desc: "ICE BofA US High Yield OAS (FRED) • Multiplier par 100 pour pb", url: "https://fred.stlouisfed.org/series/BAMLH0A0HYM2" },
+      { id: "hy_eu", title: "1b. Spreads Crédit HY — ICE BofA Euro", desc: "ICE BofA Euro High Yield OAS (FRED) • Multiplier par 100", url: "https://fred.stlouisfed.org/series/BAMLHE00EHYIOAS" },
+      { id: "no", title: "2a. Taux courts Norvège", desc: "Taux interbancaire Norvège (Trading Economics)", url: "https://tradingeconomics.com/norway/interbank-rate" },
+      { id: "se", title: "2b. Taux courts Suède", desc: "Taux interbancaire 3M Suède (Trading Economics)", url: "https://tradingeconomics.com/sweden/interbank-rate" },
+      { id: "brent", title: "3. Pétrole Brent", desc: "Cours du baril Brent en $ (Trading Economics)", url: "https://tradingeconomics.com/commodity/brent-crude-oil" },
+      { id: "vix", title: "4. Volatilité VIX", desc: "Indice de volatilité CBOE VIX (FRED)", url: "https://fred.stlouisfed.org/series/VIXCLS" },
+      { id: "bdi", title: "5. Fret maritime Baltic Dry", desc: "Indice Baltic Dry en points (Trading Economics)", url: "https://tradingeconomics.com/commodity/baltic" },
+      { id: "pareto", title: "6. Rapport mensuel PDF Pareto AM", desc: "Part A EUR (FR) • Commentaire du gérant", url: "https://paretoam.com/uploads/Monthly-reports/French-reports/Pareto_Nordic_Corporate_Bond_A-EUR-MR-fr.pdf" }
+    ];
+
+    const SLF_LINKS = [
+      { id: "slf_swap", title: "1. Swap €STR 1 an (EUR OIS 1Y)", desc: "Chatham Financial • Signal taux 6–12 mois", url: "https://www.chathamfinancial.com/technology/european-market-rates" },
+      { id: "slf_euribor", title: "2. Euribor 3 mois", desc: "Euribor-rates.eu • Dernier taux Euribor 3M", url: "https://www.euribor-rates.eu/en/current-euribor-rates/2/euribor-rate-3-months/" },
+      { id: "slf_estr", title: "3. Taux €STR (BCE)", desc: "BCE • Taux €STR au jour le jour", url: "https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_short-term_rate/html/index.en.html" },
+      { id: "slf_ig", title: "4. Crédit IG & Taux Zone Euro", desc: "Trading Economics • Tensions obligataires Europe", url: "https://tradingeconomics.com/euro-area/government-bond-yield" }
+    ];
+
+    function normalizeState(parsed) {
+      return {
+        ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+        ...parsed,
+        slfPredictive: { ...DEFAULT_DATA.slfPredictive, ...(parsed.slfPredictive || {}) },
+        indicators: { ...DEFAULT_DATA.indicators, ...(parsed.indicators || {}) },
+        thresholds: { ...DEFAULT_DATA.thresholds, ...(parsed.thresholds || {}) },
+        weights: { ...DEFAULT_DATA.weights, ...(parsed.weights || {}) }
+      };
+    }
+
+    function loadState() {
       try {
-        setStatus("Synchro…");
-        await setDoc(ref, {payload:state}, {merge:true});
-        localStorage.setItem(PING, new Date().toISOString());
-        checkAlert();
-        setStatus("Synchronisé ✓","ok");
-      } catch { setStatus("Accès refusé / Hors ligne","err"); }
-    };
-    const pull = async () => {
-      if (!auth.currentUser) return;
-      try {
-        const snap = await getDoc(ref);
-        localStorage.setItem(PING, new Date().toISOString());
-        checkAlert();
-        if (snap.exists()) {
-          const r = snap.data().payload;
-          if (r && Date.parse(r.updatedAt||0) >= Date.parse(state.updatedAt||0)) {
-            state = r; localStorage.setItem(CACHE, JSON.stringify(state)); render();
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(k);
+            if (legacy) { raw = legacy; localStorage.setItem(STORAGE_KEY, legacy); break; }
           }
-          setStatus("Synchronisé ✓","ok");
-        } else await saveAndSync();
-      } catch { setStatus("Accès refusé / Hors ligne","err"); }
-    };
-
-    document.getElementById("date").value = new Date().toISOString().slice(0,10);
-    document.getElementById("loginBtn").addEventListener("click", () => signInWithPopup(auth, provider).catch(() => setStatus("Erreur connexion","err")));
-    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-    document.getElementById("form").addEventListener("submit", e => {
-      e.preventDefault();
-      state.entries.push({fund:document.getElementById("fund").value,date:document.getElementById("date").value,val:parseFloat(document.getElementById("val").value)});
-      saveAndSync();
-    });
-    document.getElementById("rows").addEventListener("click", e => {
-      if (e.target.classList.contains("del")) { state.entries.splice(Number(e.target.dataset.i),1); saveAndSync(); }
-    });
-    document.getElementById("syncBtn").addEventListener("click", pull);
-
-    onAuthStateChanged(auth, async (user) => {
-      if (unsubSnap) { unsubSnap(); unsubSnap = null; }
-      if (user) {
-        document.getElementById("lockScreen").classList.add("hidden");
-        document.getElementById("appContent").classList.remove("hidden");
-        document.getElementById("logoutBtn").classList.remove("hidden");
-        render(); checkAlert(); await pull();
-        unsubSnap = onSnapshot(ref, snap => {
-          const r = snap.data()?.payload;
-          if (r && Date.parse(r.updatedAt||0) > Date.parse(state.updatedAt||0)) {
-            state = r; localStorage.setItem(CACHE, JSON.stringify(state)); render(); setStatus("Mis à jour ✓","ok");
-          }
-        }, () => setStatus("Accès refusé","err"));
-      } else {
-        document.getElementById("lockScreen").classList.remove("hidden");
-        document.getElementById("appContent").classList.add("hidden");
-        document.getElementById("logoutBtn").classList.add("hidden");
-        setStatus("Verrouillé","err");
+        }
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.pareto) || !Array.isArray(parsed.slf)) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return normalizeState(parsed);
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
+    }
+
+    let state = loadState();
+    const visited = new Set();
+    let cloudSaveTimer = null;
+
+    function pushToCloud() {
+      setSyncStatus("", "Synchronisation...");
+      setDoc(syncDocRef, { ...state, updatedAt: Date.now() }, { merge: true })
+        .then(() => setSyncStatus("ok", "Cloud synchronisé"))
+        .catch((err) => {
+          console.error("Erreur Firestore:", err);
+          setSyncStatus("err", "Hors-ligne (local)");
+        });
+    }
+
+    function saveState(immediateCloud = false) {
+      state.pareto.sort((a, b) => a.date.localeCompare(b.date));
+      state.slf.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+      if (immediateCloud) pushToCloud();
+      else cloudSaveTimer = setTimeout(pushToCloud, 400);
+    }
+
+    onSnapshot(syncDocRef, (snap) => {
+      if (snap.metadata.hasPendingWrites) return;
+      if (snap.exists()) {
+        const remote = snap.data();
+        if (remote && Array.isArray(remote.pareto) && Array.isArray(remote.slf)) {
+          state = normalizeState(remote);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+        setSyncStatus("ok", "Cloud synchronisé");
+      } else {
+        pushToCloud();
+      }
+    }, (err) => {
+      console.error("Erreur écoute Firestore:", err);
+      setSyncStatus("err", "Erreur cloud (local)");
     });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && auth.currentUser) pull(); });
+
+    function fmtEur(v) { return v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; }
+    function fmtSignedEur(v) { return (v > 0 ? "+" : "") + v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; }
+    function fmtSignedPct(v) { return (v > 0 ? "+" : "") + v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %"; }
+    function fmtDateFr(iso) { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
+    function addDaysIso(iso, days) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+    function calcSeries(arr) { return [...arr].sort((a, b) => a.date.localeCompare(b.date)).map(r => ({ ...r, hasExact: typeof r.exactVal === "number" && !isNaN(r.exactVal) && r.exactVal > 0, val: (typeof r.exactVal === "number" && !isNaN(r.exactVal) && r.exactVal > 0) ? r.exactVal : r.parts * r.vl })); }
+
+    function computeParetoForecast(lastPoint) {
+      const ind = state.indicators;
+      let annualRate = 0.0445 + ((360 - ind.hy) / 10000) * 1.4 + (ind.rates - 3.0) * 0.0045;
+      if (ind.brent < 60) annualRate -= (60 - ind.brent) * 0.0006; else if (ind.brent > 95) annualRate -= (ind.brent - 95) * 0.0005; else annualRate += 0.002;
+      if (ind.vix > 20) annualRate -= (ind.vix - 20) * 0.0012; else annualRate += 0.0015;
+      if (ind.bdi < 1000) annualRate -= 0.003; else if (ind.bdi > 1400) annualRate += 0.0015;
+      if (ind.credit === 2) annualRate -= 0.018; if (ind.credit === 3) annualRate -= 0.055;
+      const days = state.horizonDays || 30, steps = days <= 30 ? 2 : 4, projPoints = [{ date: lastPoint.date, val: lastPoint.val }];
+      for (let i = 1; i <= steps; i++) { const d = Math.round((days / steps) * i); projPoints.push({ date: addDaysIso(lastPoint.date, d), val: lastPoint.val * Math.pow(1 + annualRate, d / 365) }); }
+      const endVal = projPoints[projPoints.length - 1].val;
+      return { annualRate, days, endDate: projPoints[projPoints.length - 1].date, endVal, diffEur: endVal - lastPoint.val, diffPct: ((endVal - lastPoint.val) / lastPoint.val) * 100, projPoints };
+    }
+
+    function computeSlfForecast(lastPoint) {
+      const pred = state.slfPredictive || DEFAULT_DATA.slfPredictive;
+      const swap = parseFloat(pred.swap1y) || 0, euribor = parseFloat(pred.euribor3m) || 0, estr = parseFloat(pred.estr) || 0, ig = parseFloat(pred.igSpread) || 0;
+      const grossPct = estr * 0.7 + euribor * 0.3;
+      let netPct = grossPct - 0.4;
+      if (swap - estr < 0) netPct += (swap - estr) * 0.25;
+      if (ig > 85) netPct -= ((ig - 85) / 100) * 0.35;
+      const annualRate = netPct / 100, days = state.horizonDays || 30, steps = days <= 30 ? 2 : 4, projPoints = [{ date: lastPoint.date, val: lastPoint.val }];
+      for (let i = 1; i <= steps; i++) { const d = Math.round((days / steps) * i); projPoints.push({ date: addDaysIso(lastPoint.date, d), val: lastPoint.val * Math.pow(1 + annualRate, d / 365) }); }
+      const endVal = projPoints[projPoints.length - 1].val;
+      return { grossPct, netPct, annualRate, days, endDate: projPoints[projPoints.length - 1].date, endVal, diffEur: endVal - lastPoint.val, diffPct: ((endVal - lastPoint.val) / lastPoint.val) * 100, projPoints };
+    }
+
+    function getEffectiveWeights() {
+      const raw = { ...DEFAULT_DATA.weights, ...(state.weights || {}) };
+      const sum = INDICATORS_META.reduce((acc, m) => acc + (Number(raw[m.key]) || 0), 0);
+      const effective = {};
+      INDICATORS_META.forEach(m => { const w = Number(raw[m.key]) || 0; effective[m.key] = sum > 0 ? (w / sum) * 100 : 100 / INDICATORS_META.length; });
+      return { raw, sum, effective };
+    }
+
+    function computeIndicatorSummary() {
+      let scoreSum = 0, redCount = 0, amberCount = 0;
+      const { raw, effective } = getEffectiveWeights();
+      const evals = INDICATORS_META.map(m => {
+        const val = state.indicators[m.key], res = m.evalFn(val), effWeight = effective[m.key];
+        scoreSum += (res.level === "green" ? 100 : res.level === "amber" ? 55 : 15) * (effWeight / 100);
+        if (res.level === "red") redCount++; if (res.level === "amber") amberCount++;
+        return { meta: m, val, res, rawWeight: raw[m.key], effWeight };
+      });
+      const score = Math.round(scoreSum), th = state.thresholds || DEFAULT_DATA.thresholds, hyExceeds = state.indicators.hy >= th.hyAlertPb;
+      const coreAmber = state.indicators.credit >= 2 || hyExceeds || state.indicators.hy >= 380;
+      let status = "green";
+      if (state.indicators.credit === 3 || state.indicators.hy > 460 || (redCount >= 2 && coreAmber) || score < Math.max(45, th.arbitrageScore - 15)) status = "red";
+      else if (redCount > 0 || (amberCount >= 2 && coreAmber) || amberCount >= 3 || hyExceeds || score < th.arbitrageScore) status = "amber";
+      return { score, redCount, amberCount, evals, status, hyExceeds };
+    }
+
+    function computeParetoAlerts(firstPoint, lastPoint, forecast) {
+      const indSummary = computeIndicatorSummary(), th = state.thresholds || DEFAULT_DATA.thresholds, reasons = [];
+      if (indSummary.hyExceeds) reasons.push(`Spreads HY à ${state.indicators.hy} pb (seuil : ${th.hyAlertPb} pb)`);
+      if (state.indicators.credit === 3) reasons.push("Crédit émetteurs nordiques en alerte"); else if (state.indicators.credit === 2) reasons.push("Crédit émetteurs nordiques en tension");
+      if (forecast.diffEur < 0) reasons.push(`Projection à +${forecast.days} j négative (${fmtSignedEur(forecast.diffEur)})`);
+      if (indSummary.score < th.arbitrageScore) reasons.push(`Score global à ${indSummary.score}/100`);
+      const arbitrage = indSummary.status === "red"
+        ? { level: "red", badgeClass: "v-red", badgeText: "Arbitrage prioritaire", action: `Envisager d'arbitrer ~50 % (${fmtEur(lastPoint.val * 0.5)}) vers SLF Bond 6M`, reason: reasons.join(" • "), chip1: `Score ${indSummary.score}/100`, chip2: fmtEur(lastPoint.val * 0.5) }
+        : indSummary.status === "amber"
+          ? { level: "amber", badgeClass: "v-amber", badgeText: "Arbitrage partiel à étudier", action: `Envisager de déplacer ~25 % (${fmtEur(lastPoint.val * 0.25)}) vers SLF Bond 6M`, reason: reasons.join(" • "), chip1: `Score ${indSummary.score}/100`, chip2: fmtEur(lastPoint.val * 0.25) }
+          : { level: "green", badgeClass: "v-green", badgeText: "Rien à faire", action: "Conserver la position Pareto Nordic", reason: `Score sain (${indSummary.score}/100).`, chip1: `Score ${indSummary.score}/100`, chip2: `Seuil : ${th.arbitrageScore}/100` };
+      const currentGain = lastPoint.val - firstPoint.val, gainReached = currentGain >= th.gainTargetEur, lockAmount = gainReached ? currentGain * (th.gainLockPct / 100) : 0;
+      const gainAlert = gainReached
+        ? { reached: true, badgeClass: "v-blue", badgeText: "Gain à sécuriser", action: `Sécuriser ${fmtEur(lockAmount)} (${th.gainLockPct} %) vers SLF Bond 6M`, reason: `Gain net : ${fmtSignedEur(currentGain)}.`, chip1: fmtSignedEur(currentGain), chip2: `+${th.gainTargetEur.toLocaleString("fr-FR")} €` }
+        : { reached: false, badgeClass: "v-green", badgeText: "Objectif gain en cours", action: `Aucune sécurisation déclenchée (objectif +${th.gainTargetEur.toLocaleString("fr-FR")} €)`, reason: `Gain net : ${fmtSignedEur(currentGain)}.`, chip1: fmtSignedEur(currentGain), chip2: `+${th.gainTargetEur.toLocaleString("fr-FR")} €` };
+      return { arbitrage, gainAlert };
+    }
+
+    function renderAlertBanners(firstPoint, lastPoint, forecast) {
+      const { arbitrage, gainAlert } = computeParetoAlerts(firstPoint, lastPoint, forecast);
+      document.getElementById("pareto-arbitrage-banner").className = `alert-banner status-${arbitrage.level}`;
+      document.getElementById("pareto-arbitrage-banner").innerHTML = `<div class="alert-top"><span class="alert-kicker">Alerte arbitrage — Pareto Nordic</span><span class="voyant ${arbitrage.badgeClass}"><span class="voyant-dot"></span>${arbitrage.badgeText}</span></div><div class="alert-action">${arbitrage.action}</div><div class="alert-reason">${arbitrage.reason}</div><div class="alert-meta"><span class="alert-chip">${arbitrage.chip1}</span><span class="alert-chip">${arbitrage.chip2}</span></div>`;
+      document.getElementById("pareto-gain-banner").className = `alert-banner ${gainAlert.reached ? "gain-ready" : "gain-idle"}`;
+      document.getElementById("pareto-gain-banner").innerHTML = `<div class="alert-top"><span class="alert-kicker">Alerte sécurisation des gains</span><span class="voyant ${gainAlert.badgeClass}"><span class="voyant-dot"></span>${gainAlert.badgeText}</span></div><div class="alert-action">${gainAlert.action}</div><div class="alert-reason">${gainAlert.reason}</div><div class="alert-meta"><span class="alert-chip">${gainAlert.chip1}</span><span class="alert-chip">${gainAlert.chip2}</span></div>`;
+      const cards = [];
+      if (arbitrage.level !== "green") cards.push(`<div class="alert-banner status-${arbitrage.level}"><div class="alert-top"><span class="alert-kicker">Signal arbitrage</span><span class="voyant ${arbitrage.badgeClass}"><span class="voyant-dot"></span>${arbitrage.badgeText}</span></div><div class="alert-action">${arbitrage.action}</div></div>`);
+      if (gainAlert.reached) cards.push(`<div class="alert-banner gain-ready"><div class="alert-top"><span class="alert-kicker">Objectif gain atteint</span><span class="voyant ${gainAlert.badgeClass}"><span class="voyant-dot"></span>${gainAlert.badgeText}</span></div><div class="alert-action">${gainAlert.action}</div></div>`);
+      document.getElementById("global-alerts").innerHTML = cards.join("");
+    }
+
+    function renderThresholds() {
+      const th = state.thresholds || DEFAULT_DATA.thresholds;
+      document.getElementById("thresholds-container").innerHTML = THRESHOLDS_META.map(i => `<div class="setting-card"><div class="setting-head"><span>${i.label}</span><span class="setting-val">${i.format(th[i.key])}</span></div><input type="range" data-th="${i.key}" min="${i.min}" max="${i.max}" step="${i.step}" value="${th[i.key]}" /><div class="setting-note">${i.note}</div></div>`).join("");
+    }
+
+    function renderWeights() {
+      const { raw, sum, effective } = getEffectiveWeights();
+      const badge = document.getElementById("weights-total-badge");
+      badge.textContent = `Total : ${sum} %`;
+      badge.style.color = sum === 100 ? "var(--green)" : "var(--amber)";
+      document.getElementById("weights-container").innerHTML = INDICATORS_META.map(m => `<div class="setting-card"><div class="setting-head"><span>${m.label}</span><span class="setting-val">${raw[m.key]} %</span></div><input type="range" data-weight="${m.key}" min="0" max="60" step="1" value="${raw[m.key]}" /><div class="setting-note">${sum !== 100 ? `Effectif : ${effective[m.key].toFixed(1)} %` : "Poids actif"}</div></div>`).join("");
+    }
+
+    function renderChart(svgId, seriesList) {
+      const svg = document.getElementById(svgId), W = 540, H = 195, padL = 62, padR = 18, padT = 18, padB = 30, plotW = W - padL - padR, plotH = H - padT - padB;
+      const dates = Array.from(new Set(seriesList.flatMap(s => s.points.map(p => p.date)))).sort();
+      if (!dates.length) { svg.innerHTML = ""; return; }
+      const vals = seriesList.flatMap(s => [...s.points.map(p => p.val), ...(typeof s.baseline === "number" ? [s.baseline] : [])]);
+      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      const margin = (maxV - minV) * 0.18 || 50; minV -= margin; maxV += margin;
+      const xOf = d => dates.length === 1 ? padL + plotW / 2 : padL + (dates.indexOf(d) / (dates.length - 1)) * plotW;
+      const yOf = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+      let out = "";
+      for (let i = 0; i <= 3; i++) { const v = minV + (i / 3) * (maxV - minV), y = yOf(v); out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(165,180,252,0.18)" stroke-width="1" /><text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" fill="#cbd5e1" font-size="10" text-anchor="end">${Math.round(v).toLocaleString("fr-FR")} €</text>`; }
+      dates.forEach((d, i) => { if (dates.length <= 6 || i === 0 || i === dates.length - 1 || i % Math.ceil(dates.length / 5) === 0) out += `<text x="${xOf(d).toFixed(1)}" y="${H - 8}" fill="#cbd5e1" font-size="10" text-anchor="middle">${d.slice(8, 10)}/${d.slice(5, 7)}</text>`; });
+      seriesList.forEach(s => { if (typeof s.baseline === "number") { const yB = yOf(s.baseline); out += `<line x1="${padL}" y1="${yB.toFixed(1)}" x2="${W - padR}" y2="${yB.toFixed(1)}" stroke="#a5b4fc" stroke-dasharray="4 4" stroke-width="1.3" />`; } });
+      seriesList.forEach(s => {
+        if (!s.points.length) return;
+        const coords = s.points.map(p => ({ x: xOf(p.date), y: yOf(p.val), val: p.val }));
+        out += `<path d="${coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.width || 3}" ${s.dashed ? 'stroke-dasharray="5 4"' : ""} />`;
+        if (s.showDots !== false) coords.forEach((c, i) => { if (s.skipFirstDot && i === 0) return; out += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="#060913" stroke="${s.color}" stroke-width="2.4" />`; if (i === coords.length - 1 && s.labelLast) out += `<text x="${Math.min(W - padR - 4, Math.max(padL + 40, c.x)).toFixed(1)}" y="${Math.max(padT + 11, c.y - 9).toFixed(1)}" fill="${s.color}" font-size="11" font-weight="800" text-anchor="end">${fmtEur(c.val)}</text>`; });
+      });
+      svg.innerHTML = out;
+    }
+
+    function renderParetoPrediction(firstPoint, lastPoint) {
+      const forecast = computeParetoForecast(lastPoint), cls = forecast.diffEur >= 0 ? "pos" : "neg";
+      document.getElementById("pred-kpis").innerHTML = `<div class="kpi"><div class="kpi-label">Estimé (+${forecast.days} j)</div><div class="kpi-val">${fmtEur(forecast.endVal)}</div><div class="kpi-sub">${fmtDateFr(forecast.endDate)}</div></div><div class="kpi"><div class="kpi-label">Variation</div><div class="kpi-val ${cls}">${fmtSignedEur(forecast.diffEur)}</div><div class="kpi-sub ${cls}">${fmtSignedPct(forecast.diffPct)}</div></div><div class="kpi"><div class="kpi-label">Rythme annuel</div><div class="kpi-val ${cls}">${fmtSignedPct(forecast.annualRate * 100)}</div><div class="kpi-sub">Net frais</div></div>`;
+      const { score, evals, status } = computeIndicatorSummary();
+      const badge = document.getElementById("global-signal-badge");
+      badge.className = `voyant v-${status === "red" ? "red" : status === "amber" ? "amber" : "green"}`;
+      badge.innerHTML = `<span class="voyant-dot"></span>${status === "red" ? "Alerte" : status === "amber" ? "Vigilance" : "Sain"} (${score}/100)`;
+      document.getElementById("ind-bars").innerHTML = evals.map(({ meta, val, res }) => { const c = res.level === "green" ? "#00f59b" : res.level === "amber" ? "#ffbe0b" : "#ff4d6d"; const d = meta.key === "credit" ? (val === 1 ? "Sain" : val === 2 ? "Tension" : "Alerte") : (meta.key === "rates" ? val.toFixed(1).replace(".", ",") + meta.unit : val + meta.unit); return `<div class="bar-row"><div class="bar-head"><span>${meta.label}</span><strong style="color:${c}">${d} (${res.text})</strong></div><div class="bar-track"><div class="bar-fill" style="width:${res.norm.toFixed(0)}%;background:${c}"></div></div></div>`; }).join("");
+      document.getElementById("sliders-container").innerHTML = evals.map(({ meta, val, res, rawWeight }) => { const d = meta.key === "credit" ? (val === 1 ? "1 • Sain" : val === 2 ? "2 • Tension" : "3 • Alerte") : (meta.key === "rates" ? val.toFixed(1).replace(".", ",") + meta.unit : val + meta.unit); return `<div class="ind-item"><div class="ind-top"><div><div class="ind-name">${meta.label}</div><div class="ind-weight">Poids : ${rawWeight} %</div></div><span class="voyant v-${res.level}"><span class="voyant-dot"></span>${res.text}</span></div><div class="slider-row"><input type="range" data-ind="${meta.key}" min="${meta.min}" max="${meta.max}" step="${meta.step}" value="${val}" /><div class="ind-val-box">${d}</div></div><div class="ind-scale"><span>${meta.scaleMin}</span><span>${meta.scaleMax}</span></div></div>`; }).join("");
+      renderAlertBanners(firstPoint, lastPoint, forecast);
+      return forecast;
+    }
+
+    function renderSlfPredictive(lastPoint) {
+      const pred = state.slfPredictive || DEFAULT_DATA.slfPredictive;
+      const swapEl = document.getElementById("slf-swap-1y"), eurEl = document.getElementById("slf-euribor-3m"), estrEl = document.getElementById("slf-estr"), igEl = document.getElementById("slf-ig-spread");
+      if (!swapEl || !estrEl) return null;
+      swapEl.value = pred.swap1y; eurEl.value = pred.euribor3m; estrEl.value = pred.estr; igEl.value = pred.igSpread;
+      const swap = parseFloat(pred.swap1y) || 0, euribor = parseFloat(pred.euribor3m) || 0, estr = parseFloat(pred.estr) || 0, ig = parseFloat(pred.igSpread) || 0;
+      const forecast = lastPoint ? computeSlfForecast(lastPoint) : null;
+      if (forecast) { const cls = forecast.diffEur >= 0 ? "pos" : "neg"; document.getElementById("slf-pred-kpis").innerHTML = `<div class="kpi"><div class="kpi-label">Estimé (+${forecast.days} j)</div><div class="kpi-val">${fmtEur(forecast.endVal)}</div><div class="kpi-sub">${fmtDateFr(forecast.endDate)}</div></div><div class="kpi"><div class="kpi-label">Gain projeté</div><div class="kpi-val ${cls}">${fmtSignedEur(forecast.diffEur)}</div><div class="kpi-sub ${cls}">${fmtSignedPct(forecast.diffPct)}</div></div><div class="kpi"><div class="kpi-label">Rythme net</div><div class="kpi-val ${cls}">${fmtSignedPct(forecast.annualRate * 100)}</div><div class="kpi-sub">~0,40 % frais</div></div>`; }
+      const gross = estr * 0.7 + euribor * 0.3, net = forecast ? forecast.netPct : gross - 0.4;
+      document.getElementById("slf-spread-taux").textContent = `Écart vs €STR : ${(euribor - estr) >= 0 ? "+" : ""}${(euribor - estr).toFixed(2).replace(".", ",")} pt`;
+      document.getElementById("slf-est-yield").textContent = `~${gross.toFixed(2).replace(".", ",")} %`;
+      document.getElementById("slf-net-yield").textContent = `~${net.toFixed(2).replace(".", ",")} %`;
+      const badge = document.getElementById("slf-regime-badge");
+      if (ig > 85) { badge.className = "voyant v-amber"; badge.innerHTML = `<span class="voyant-dot"></span>Tension IG`; document.getElementById("slf-prediction-text").textContent = `Spreads IG (${ig} pb) tendus.`; }
+      else if (swap - estr < -0.35 || estr < 1.0) { badge.className = "voyant v-red"; badge.innerHTML = `<span class="voyant-dot"></span>Ralentissement`; document.getElementById("slf-prediction-text").textContent = `Swap sous l'€STR : portage en décélération.`; }
+      else { badge.className = "voyant v-green"; badge.innerHTML = `<span class="voyant-dot"></span>Portage favorable`; document.getElementById("slf-prediction-text").textContent = `Portage régulier sur la poche court terme.`; }
+      return forecast;
+    }
+
+    function renderFundPanel(key, kpiId, chartId, tableId, color) {
+      const series = calcSeries(state[key]);
+      if (!series.length) return;
+      const first = series[0], last = series[series.length - 1], diff = last.val - first.val, pct = first.val > 0 ? (diff / first.val) * 100 : 0, cls = diff >= 0 ? "pos" : "neg";
+      document.getElementById(kpiId).innerHTML = `<div class="kpi"><div class="kpi-label">Départ (${fmtDateFr(first.date)})</div><div class="kpi-val">${fmtEur(first.val)}</div><div class="kpi-sub">${first.parts.toFixed(5)} parts</div></div><div class="kpi"><div class="kpi-label">Dernier (${fmtDateFr(last.date)})</div><div class="kpi-val">${fmtEur(last.val)}</div><div class="kpi-sub">VL ${last.vl.toFixed(2)} €</div></div><div class="kpi"><div class="kpi-label">Performance</div><div class="kpi-val ${cls}">${fmtSignedEur(diff)}</div><div class="kpi-sub ${cls}">${fmtSignedPct(pct)}</div></div>`;
+      if (key === "pareto") {
+        const forecast = renderParetoPrediction(first, last);
+        renderChart(chartId, [{ points: series, color, baseline: first.val }, { points: forecast.projPoints, color: "#ffbe0b", dashed: true, skipFirstDot: true, labelLast: true }]);
+      } else {
+        const forecast = renderSlfPredictive(last);
+        const list = [{ points: series, color, baseline: first.val, labelLast: !forecast }];
+        if (forecast) list.push({ points: forecast.projPoints, color: "#ffbe0b", dashed: true, skipFirstDot: true, labelLast: true });
+        renderChart(chartId, list);
+      }
+      document.getElementById(tableId).innerHTML = series.map((r, i) => { const d = r.val - first.val; return `<tr><td>${fmtDateFr(r.date)}</td><td class="num">${r.parts.toFixed(5).replace(/\.?0+$/, "")}</td><td class="num">${r.vl.toFixed(2)} €</td><td class="num"><strong>${fmtEur(r.val)}</strong>${r.hasExact ? '<span class="src-tag">SLF</span>' : ""}</td><td class="num ${d >= 0 ? "pos" : "neg"}">${i === 0 ? "—" : fmtSignedEur(d)}</td><td class="num">${i === 0 ? "Init" : `<button class="btn-del" data-fund="${key}" data-idx="${i}" type="button">&times;</button>`}</td></tr>`; }).join("");
+    }
+
+    function renderGlobal() {
+      const pSeries = calcSeries(state.pareto), sSeries = calcSeries(state.slf);
+      const pFirst = pSeries[0]?.val || 0, pLast = pSeries.at(-1)?.val || 0, sFirst = sSeries[0]?.val || 0, sLast = sSeries.at(-1)?.val || 0;
+      const totFirst = pFirst + sFirst, totLast = pLast + sLast, totDiff = totLast - totFirst, totPct = totFirst > 0 ? (totDiff / totFirst) * 100 : 0, cls = totDiff >= 0 ? "pos" : "neg";
+      document.getElementById("global-kpis").innerHTML = `<div class="kpi"><div class="kpi-label">Capital initial</div><div class="kpi-val">${fmtEur(totFirst)}</div><div class="kpi-sub">16/11/2026</div></div><div class="kpi"><div class="kpi-label">Valorisation</div><div class="kpi-val">${fmtEur(totLast)}</div><div class="kpi-sub">Dernier relevé</div></div><div class="kpi"><div class="kpi-label">Gain / Perte</div><div class="kpi-val ${cls}">${fmtSignedEur(totDiff)}</div><div class="kpi-sub ${cls}">${fmtSignedPct(totPct)}</div></div>`;
+      const dates = Array.from(new Set([...pSeries.map(x => x.date), ...sSeries.map(x => x.date)])).sort();
+      let lp = pFirst, ls = sFirst;
+      const totPoints = dates.map(d => { const fp = pSeries.find(x => x.date === d), fs = sSeries.find(x => x.date === d); if (fp) lp = fp.val; if (fs) ls = fs.val; return { date: d, val: lp + ls }; });
+      renderChart("chart-global", [{ points: totPoints, color: "#00e5ff", width: 3.2, labelLast: true }, { points: pSeries, color: "#00f59b", width: 2.2, showDots: false }, { points: sSeries, color: "#ff2a85", width: 2.2, showDots: false }]);
+      const pDiff = pLast - pFirst, sDiff = sLast - sFirst;
+      document.getElementById("global-table-body").innerHTML = `<tr><td><strong>Pareto Nordic A EUR</strong></td><td class="num">${fmtEur(pFirst)}</td><td class="num"><strong>${fmtEur(pLast)}</strong></td><td class="num ${pDiff >= 0 ? "pos" : "neg"}">${fmtSignedEur(pDiff)}</td><td class="num">${(pLast / totLast * 100).toFixed(1)} %</td></tr><tr><td><strong>SLF (F) Bond ESG 6M</strong></td><td class="num">${fmtEur(sFirst)}</td><td class="num"><strong>${fmtEur(sLast)}</strong></td><td class="num ${sDiff >= 0 ? "pos" : "neg"}">${fmtSignedEur(sDiff)}</td><td class="num">${(sLast / totLast * 100).toFixed(1)} %</td></tr><tr style="background:rgba(0,229,255,0.12)"><td><strong>TOTAL CONTRAT</strong></td><td class="num"><strong>${fmtEur(totFirst)}</strong></td><td class="num"><strong>${fmtEur(totLast)}</strong></td><td class="num ${cls}"><strong>${fmtSignedEur(totDiff)}</strong></td><td class="num"><strong>100,0 %</strong></td></tr>`;
+    }
+
+    function renderLinkCollection(id, arr) {
+      const el = document.getElementById(id); el.innerHTML = "";
+      arr.forEach(item => {
+        const card = document.createElement("div"); card.className = "link-card";
+        card.innerHTML = `<div class="link-info"><div class="link-title">${item.title}</div><div class="link-desc">${item.desc}</div></div>`;
+        const a = document.createElement("a"); a.className = "btn-open" + (visited.has(item.id) ? " visited" : ""); a.href = item.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = visited.has(item.id) ? "Ouvert ✓" : "Ouvrir";
+        a.addEventListener("click", () => { visited.add(item.id); renderLinks(); });
+        card.appendChild(a); el.appendChild(card);
+      });
+    }
+    function renderLinks() { renderLinkCollection("list", LINKS); renderLinkCollection("slf-list", SLF_LINKS); }
+
+    function renderAll() {
+      const activeDays = state.horizonDays || 30;
+      document.querySelectorAll(".h-btn").forEach(b => b.classList.toggle("active", parseInt(b.dataset.days, 10) === activeDays));
+      renderThresholds(); renderWeights(); renderGlobal();
+      renderFundPanel("pareto", "pareto-kpis", "chart-pareto", "table-pareto", "#00e5ff");
+      renderFundPanel("slf", "slf-kpis", "chart-slf", "table-slf", "#ff2a85");
+      renderLinks();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    }));
+
+    ["horizon-bar", "slf-horizon-bar"].forEach(id => document.getElementById(id).addEventListener("click", e => {
+      if (e.target.classList.contains("h-btn")) { state.horizonDays = parseInt(e.target.dataset.days, 10); saveState(true); renderAll(); }
+    }));
+
+    document.getElementById("thresholds-container").addEventListener("input", e => {
+      if (e.target.matches('input[type="range"]')) { state.thresholds = { ...state.thresholds, [e.target.dataset.th]: parseFloat(e.target.value) }; saveState(false); renderThresholds(); renderGlobal(); renderFundPanel("pareto", "pareto-kpis", "chart-pareto", "table-pareto", "#00e5ff"); }
+    });
+
+    document.getElementById("weights-container").addEventListener("input", e => {
+      if (e.target.matches('input[type="range"]')) { state.weights = { ...state.weights, [e.target.dataset.weight]: parseInt(e.target.value, 10) }; saveState(false); renderWeights(); renderGlobal(); renderFundPanel("pareto", "pareto-kpis", "chart-pareto", "table-pareto", "#00e5ff"); }
+    });
+
+    document.getElementById("resetWeightsBtn").addEventListener("click", () => { state.weights = { ...DEFAULT_DATA.weights }; saveState(true); renderWeights(); renderGlobal(); renderFundPanel("pareto", "pareto-kpis", "chart-pareto", "table-pareto", "#00e5ff"); });
+
+    document.getElementById("sliders-container").addEventListener("input", e => {
+      if (e.target.matches('input[type="range"]')) { state.indicators[e.target.dataset.ind] = parseFloat(e.target.value); saveState(false); renderGlobal(); renderFundPanel("pareto", "pareto-kpis", "chart-pareto", "table-pareto", "#00e5ff"); }
+    });
+
+    document.getElementById("slf-predictive-block").addEventListener("input", e => {
+      const map = { "slf-swap-1y": "swap1y", "slf-euribor-3m": "euribor3m", "slf-estr": "estr", "slf-ig-spread": "igSpread" };
+      if (!map[e.target.id]) return;
+      state.slfPredictive = { ...state.slfPredictive, [map[e.target.id]]: parseFloat(e.target.value) || 0 };
+      saveState(false); renderFundPanel("slf", "slf-kpis", "chart-slf", "table-slf", "#ff2a85");
+    });
+
+    function handleForm(formId, key, dId, pId, vId, eId) {
+      document.getElementById(formId).addEventListener("submit", e => {
+        e.preventDefault();
+        const date = document.getElementById(dId).value, parts = parseFloat(document.getElementById(pId).value), vl = parseFloat(document.getElementById(vId).value), rawE = document.getElementById(eId).value.trim(), exactVal = rawE ? parseFloat(rawE) : undefined;
+        if (!date || parts <= 0 || vl <= 0) return;
+        const entry = { date, parts, vl, ...(exactVal > 0 ? { exactVal } : {}) };
+        const idx = state[key].findIndex(x => x.date === date);
+        if (idx >= 0) state[key][idx] = entry; else state[key].push(entry);
+        saveState(true); renderAll();
+        document.getElementById(pId).value = ""; document.getElementById(vId).value = ""; document.getElementById(eId).value = "";
+      });
+    }
+    handleForm("form-pareto", "pareto", "p-date", "p-parts", "p-vl", "p-exact");
+    handleForm("form-slf", "slf", "s-date", "s-parts", "s-vl", "s-exact");
+
+    document.body.addEventListener("click", e => {
+      if (e.target.classList.contains("btn-del")) { const fund = e.target.dataset.fund, idx = parseInt(e.target.dataset.idx, 10); if (fund && idx > 0) { state[fund].splice(idx, 1); saveState(true); renderAll(); } }
+    });
+
+    function openGroup(arr, alertId) {
+      let blocked = false;
+      arr.forEach(item => { const w = window.open(item.url, "_blank", "noopener,noreferrer"); if (!w || w.closed) blocked = true; else visited.add(item.id); });
+      if (blocked) document.getElementById(alertId).style.display = "block";
+      renderLinks();
+    }
+    document.getElementById("openAllBtn").addEventListener("click", () => openGroup(LINKS, "popupAlert"));
+    document.getElementById("openAllSlfBtn").addEventListener("click", () => openGroup(SLF_LINKS, "popupAlertSlf"));
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = `cap_previsions_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+
+    document.getElementById("importInput").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed.pareto) && Array.isArray(parsed.slf)) { state = normalizeState(parsed); saveState(true); renderAll(); alert("Sauvegarde importée et synchronisée !"); } } catch { alert("Fichier invalide."); }
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Revenir aux données d'origine ?")) { state = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveState(true); renderAll(); }
+    });
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    document.getElementById("p-date").value = todayIso;
+    document.getElementById("s-date").value = todayIso;
+
+    renderAll();
+
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const splash = document.getElementById("splash-screen");
+        if (splash) splash.classList.add("hide");
+      }, 1100);
+    });
   </script>
 </body>
 </html>
